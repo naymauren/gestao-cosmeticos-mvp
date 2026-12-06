@@ -1,33 +1,44 @@
 ﻿{% extends 'estoque/base.html' %}
-{% block title %}Tela 1 - Painel Inicial Mobile{% endblock %}
+{% block title %}Tela 1 - Minha Pronta-Entrega{% endblock %}
 {% block content %}
 <header>
     <h1>Minha Pronta-Entrega</h1>
-    <p style="margin:4px 0 0;">Controle rapido de cosmeticos</p>
+    <p style="margin:4px 0 0;">Controle simples de cosmeticos e validades</p>
 </header>
 
-<section class="card" aria-label="Resumo do estoque">
-    <p style="margin:0 0 8px;"><strong>Total em estoque:</strong> {{ total_unidades }} unidades</p>
-    <p style="margin:0;"><strong>Alertas de validade:</strong> {{ alertas_count }} produto(s)</p>
-</section>
+{% if em_alerta > 0 %}
+<div class="alert-box alert-warning" role="alert">
+    <strong>Atencao:</strong> {{ em_alerta }} produto(s) vencem nos proximos 30 dias.
+</div>
+{% endif %}
 
-<a href="{% url 'registrar_venda' %}" class="btn btn-primary">+ Registrar Venda</a>
-<a href="{% url 'alertas_gerais' %}" class="btn btn-secondary">Ver Alertas e Encomendas</a>
-
-<section aria-label="Cosmeticos disponiveis">
-    <h2 style="font-size:18px;">Cosmeticos a Pronta-Entrega</h2>
-    {% for item in cosmeticos %}
+<section aria-label="Lista de cosmeticos em estoque">
+    {% for produto in produtos %}
     <article class="card">
-        <h3 style="margin:0 0 6px; font-size:18px;">{{ item.nome }}</h3>
-        <p style="margin:0 0 6px;">Preco: <strong>R$ {{ item.preco_venda }}</strong> | Disponivel: <strong>{{ item.quantidade_estoque }} un.</strong></p>
-        {% if item.dias_para_vencer <= 30 %}
-            <span class="badge badge-warn">Atencao: vence em {{ item.dias_para_vencer }} dias</span>
-        {% else %}
-            <span class="badge badge-ok">OK: dentro do prazo</span>
-        {% endif %}
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>{{ produto.nome }}</strong>
+            {% if produto.dias_para_vencer <= 30 %}
+            <span class="badge badge-warn">{{ produto.status_validade }}</span>
+            {% else %}
+            <span class="badge badge-ok">{{ produto.status_validade }}</span>
+            {% endif %}
+        </div>
+        <p style="margin:8px 0 4px;">
+            Marca: {{ produto.marca }} | Preco: <strong>R$ {{ produto.preco_venda|floatformat:2 }}</strong>
+        </p>
+        <p style="margin:0 0 4px;">
+            Estoque disponivel: <strong>{{ produto.quantidade_estoque }} un.</strong>
+        </p>
+        <p style="margin:0; font-size:15px;">
+            Validade: <strong>{{ produto.data_validade|date:"d/m/Y" }}</strong>
+        </p>
     </article>
     {% empty %}
-    <p>Nenhum cosmetico cadastrado.</p>
+    <div class="card"><p>Nenhum produto cadastrado na pronta-entrega.</p></div>
     {% endfor %}
 </section>
+
+<a href="{% url 'registrar_venda' %}" class="btn btn-primary">Registrar Venda</a>
+<a href="{% url 'entrada_estoque' %}" class="btn btn-secondary">Entrada / Cadastrar Estoque</a>
+<a href="{% url 'alertas_gerais' %}" class="btn btn-secondary">Ver Alertas e Resultados</a>
 {% endblock %}
